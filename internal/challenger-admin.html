@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command &mdash; The Challenger Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=Courier+Prime:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1710;--char:#2c2820;--white:#f7f4ee;--cream:#ece6d8;--warm:#d5ccb8;--rule:#bdb39a;--muted:#857862;--red:#8a1c1c;--gold:#9e7624;--green:#2a5c2a;--sans:'Oswald',sans-serif;--mono:'Courier Prime',monospace;--sidebar:260px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);font-family:var(--mono);font-size:0.85rem;color:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:var(--ink);color:var(--white);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:50px;flex-shrink:0;border-bottom:2px solid var(--gold);z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:1rem;}
+.topbar-brand{font-family:var(--sans);font-weight:600;font-size:0.9rem;letter-spacing:0.2em;text-transform:uppercase;}
+.topbar-brand span{color:var(--gold);}
+.topbar-tag{font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.12);padding:0.15rem 0.4rem;}
+.topbar-right{display:flex;align-items:center;gap:0.7rem;}
+.btn{font-family:var(--sans);font-size:0.6rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;padding:0.4rem 1rem;border:none;cursor:pointer;transition:all 0.12s;}
+.btn-ghost{background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.15);}
+.btn-ghost:hover{color:var(--white);border-color:rgba(255,255,255,0.4);}
+.btn-gold{background:var(--gold);color:var(--ink);}
+.btn-gold:hover{background:#b88a2a;}
+.btn-green{background:var(--green);color:var(--white);}
+.btn-red{background:var(--red);color:var(--white);}
+.btn-sm{padding:0.25rem 0.65rem;font-size:0.55rem;}
+.workspace{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:var(--sidebar);background:var(--ink);border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sidebar-section{padding:1rem;border-bottom:1px solid rgba(255,255,255,0.06);}
+.sidebar-label{font-size:0.52rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:0.6rem;display:block;}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.6rem;cursor:pointer;border-radius:2px;font-size:0.7rem;color:rgba(255,255,255,0.45);letter-spacing:0.06em;transition:all 0.1s;margin-bottom:2px;}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.8);}
+.nav-item.active{background:rgba(158,118,36,0.2);color:var(--gold);border-left:2px solid var(--gold);}
+.nav-badge{background:var(--red);color:var(--white);font-size:0.5rem;padding:0.1rem 0.35rem;border-radius:2px;min-width:18px;text-align:center;}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.panel{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.panel.active{display:flex;}
+.panel-header{background:var(--char);border-bottom:1px solid rgba(255,255,255,0.06);padding:0.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.panel-title{font-family:var(--sans);font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--white);}
+.panel-body{flex:1;overflow-y:auto;padding:1.5rem;}
+.sub-filters{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+.filter-btn{font-family:var(--mono);font-size:0.62rem;padding:0.3rem 0.7rem;border:1px solid rgba(255,255,255,0.12);background:transparent;color:rgba(255,255,255,0.4);cursor:pointer;transition:all 0.1s;letter-spacing:0.06em;}
+.filter-btn:hover{color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.3);}
+.filter-btn.active{background:rgba(158,118,36,0.2);border-color:var(--gold);color:var(--gold);}
+.sub-card{background:var(--white);border:1px solid var(--rule);margin-bottom:0.7rem;transition:box-shadow 0.15s;}
+.sub-card:hover{box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.sub-card-header{display:flex;align-items:flex-start;justify-content:space-between;padding:1rem 1.2rem;border-bottom:1px solid var(--rule);gap:1rem;cursor:pointer;}
+.sub-card-title{font-family:var(--serif);font-weight:700;font-size:0.9rem;color:var(--ink);margin-bottom:0.25rem;}
+.sub-card-meta{font-family:var(--mono);font-size:0.58rem;color:var(--muted);line-height:1.8;}
+.sub-card-body{padding:1rem 1.2rem;display:none;}
+.sub-card-body.open{display:block;}
+.sub-section-label{font-family:var(--sans);font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin:0.8rem 0 0.3rem;display:block;}
+.sub-text{font-family:var(--mono);font-size:0.7rem;color:var(--char);line-height:1.75;}
+.sub-actions{display:flex;gap:0.4rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rule);flex-wrap:wrap;}
+.rej-field{width:100%;font-family:var(--mono);font-size:0.7rem;background:var(--cream);border:1px solid var(--rule);color:var(--ink);padding:0.5rem 0.7rem;margin-top:0.6rem;min-height:80px;resize:vertical;display:none;}
+.rej-field.open{display:block;}
+.rej-confirm{margin-top:0.4rem;display:none;}
+.rej-confirm.open{display:block;}
+.badge{display:inline-block;font-family:var(--mono);font-size:0.5rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.15rem 0.45rem;border:1px solid;}
+.badge-open{border-color:#1a3a6a;color:#1a3a6a;background:rgba(26,58,106,0.06);}
+.badge-review{border-color:#7a4a10;color:#7a4a10;background:rgba(122,74,16,0.06);}
+.badge-approved{border-color:#2a5c2a;color:#2a5c2a;background:rgba(42,92,42,0.06);}
+.badge-rejected{border-color:#8a1c1c;color:#8a1c1c;background:rgba(138,28,28,0.06);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--white);border:1px solid var(--rule);padding:1rem 1.2rem;}
+.stat-num{font-family:var(--sans);font-weight:600;font-size:1.8rem;color:var(--ink);line-height:1;}
+.stat-label{font-family:var(--mono);font-size:0.58rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:0.3rem;}
+.members-table{width:100%;border-collapse:collapse;font-size:0.72rem;}
+.members-table th{font-family:var(--sans);font-size:0.55rem;letter-spacing:0.18em;text-transform:uppercase;padding:0.6rem 0.8rem;text-align:left;border-bottom:2px solid var(--ink);background:var(--cream);}
+.members-table td{padding:0.7rem 0.8rem;border-bottom:1px solid var(--rule);font-family:var(--mono);color:var(--char);}
+.members-table tr:hover td{background:var(--warm);}
+.page-editor{background:var(--white);border:1px solid var(--rule);padding:1.5rem;margin-bottom:1rem;}
+.field-label{font-family:var(--sans);font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:0.35rem;margin-top:0.8rem;}
+.field-label:first-child{margin-top:0;}
+.field-input,.field-textarea{width:100%;font-family:var(--mono);font-size:0.78rem;background:var(--cream);border:1px solid var(--rule);color:var(--ink);padding:0.5rem 0.65rem;}
+.field-input:focus,.field-textarea:focus{outline:none;border-color:var(--gold);}
+.field-textarea{min-height:100px;resize:vertical;}
+.empty{text-align:center;padding:3rem;font-family:var(--mono);font-size:0.7rem;color:var(--muted);border:1px dashed var(--rule);line-height:2;}
+.plan-progress-wrap{background:rgba(255,255,255,0.08);height:4px;margin:0.5rem 0;}
+.plan-progress-bar{background:var(--gold);height:4px;transition:width 0.4s;}
+.login-screen{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:500;}
+.login-box{width:340px;}
+.login-brand{text-align:center;margin-bottom:2rem;}
+.login-brand h1{font-family:var(--sans);font-weight:600;font-size:1.4rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--white);}
+.login-brand p{font-family:var(--mono);font-size:0.6rem;color:rgba(255,255,255,0.3);margin-top:0.3rem;}
+.login-field{margin-bottom:0.8rem;}
+.login-field label{font-family:var(--sans);font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:0.35rem;}
+.login-field input{width:100%;font-family:var(--mono);font-size:0.85rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:var(--white);padding:0.65rem 0.8rem;}
+.login-field input:focus{outline:none;border-color:var(--gold);}
+.login-btn{width:100%;background:var(--gold);color:var(--ink);font-family:var(--sans);font-weight:600;font-size:0.75rem;letter-spacing:0.22em;text-transform:uppercase;padding:0.8rem;border:none;cursor:pointer;transition:background 0.15s;}
+.login-btn:hover{background:#b88a2a;}
+.login-err{font-family:var(--mono);font-size:0.62rem;color:#e07070;text-align:center;margin-top:0.5rem;display:none;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:var(--white);font-family:var(--mono);font-size:0.65rem;padding:0.7rem 1.2rem;border-left:3px solid var(--gold);transform:translateY(80px);opacity:0;transition:all 0.25s;z-index:600;}
+.toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-brand">
+      <h1>&#8984; Command</h1>
+      <p>thechallengerclub.com &mdash; admin</p>
+    </div>
+    <div class="login-field"><label>Username</label><input type="text" id="adminUser" placeholder="admin"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="adminPass" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div>
+    <button class="login-btn" onclick="doAdminLogin()">Enter Command</button>
+    <div class="login-err" id="loginErr">Incorrect credentials</div>
+    <p style="font-family:var(--mono);font-size:0.57rem;color:rgba(255,255,255,0.18);text-align:center;margin-top:1rem;">Default: admin / challenger1945</p>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-brand"><span>&#8984;</span> Command</div>
+    <div class="topbar-tag">The Challenger Club</div>
+    <span id="pendingAlert" style="font-family:var(--mono);font-size:0.58rem;color:var(--gold);display:none;"></span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="window.open('index.html')">View Site</button>
+    <button class="btn btn-ghost" onclick="window.open('plan.html')">View Plan</button>
+    <button class="btn btn-ghost" onclick="window.open('schedule.html')">View Schedule</button>
+    <button class="btn btn-gold" onclick="saveAll()">Save All</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <span class="sidebar-label">Inbox</span>
+      <div class="nav-item active" onclick="showPanel('submissions')" id="nav-submissions">
+        &#9993; Submissions
+        <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('members')" id="nav-members">&#128101; Members</div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">Content</span>
+      <div class="nav-item" onclick="showPanel('site')" id="nav-site">&#127968; Site Content</div>
+      <div class="nav-item" onclick="showPanel('announcements')" id="nav-announcements">&#128226; Announcements</div>
+      <div class="nav-item" onclick="showPanel('blog')" id="nav-blog">&#9998; Blog Posts</div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">Planning</span>
+      <div class="nav-item" onclick="showPanel('plan')" id="nav-plan">&#9776; Three-Year Plan</div>
+      <div class="nav-item" onclick="showPanel('schedule')" id="nav-schedule">&#9201; 12-Week Schedule</div>
+    </div>
+    <div class="sidebar-section">
+      <span class="sidebar-label">System</span>
+      <div class="nav-item" onclick="showPanel('settings')" id="nav-settings">&#9881; Settings</div>
+      <div class="nav-item" onclick="doAdminLogout()" style="color:rgba(255,255,255,0.25);">&#8629; Log Out</div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="panel active" id="panel-submissions">
+      <div class="panel-header">
+        <span class="panel-title">&#9993; Essay Submissions</span>
+        <span id="subCount" style="font-family:var(--mono);font-size:0.6rem;color:rgba(255,255,255,0.3);"></span>
+      </div>
+      <div class="panel-body" style="background:var(--char);">
+        <div class="stats-grid" id="subStats"></div>
+        <div class="sub-filters">
+          <button class="filter-btn active" onclick="filterSubs('all',this)">All</button>
+          <button class="filter-btn" onclick="filterSubs('open',this)">Open</button>
+          <button class="filter-btn" onclick="filterSubs('review',this)">In Review</button>
+          <button class="filter-btn" onclick="filterSubs('approved',this)">Approved</button>
+          <button class="filter-btn" onclick="filterSubs('rejected',this)">Not Selected</button>
+        </div>
+        <div id="subList"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-members">
+      <div class="panel-header"><span class="panel-title">&#128101; Members</span><span id="memberCount" style="font-family:var(--mono);font-size:0.6rem;color:rgba(255,255,255,0.3);"></span></div>
+      <div class="panel-body"><div id="memberList"></div></div>
+    </div>
+
+    <div class="panel" id="panel-site">
+      <div class="panel-header">
+        <span class="panel-title">&#127968; Site Content</span>
+        <button class="btn btn-gold btn-sm" onclick="saveSiteContent()">Save Changes</button>
+      </div>
+      <div class="panel-body">
+        <div class="page-editor">
+          <div style="font-family:var(--sans);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink);padding-bottom:0.8rem;border-bottom:1px solid var(--rule);margin-bottom:0.5rem;">Hero Section</div>
+          <label class="field-label">Kicker</label>
+          <input class="field-input" id="sc-kicker" value="1945 &middot; New York City &middot; Ten Cents &middot; Four Issues &middot; Almost Forgotten">
+          <label class="field-label">Headline</label>
+          <textarea class="field-textarea" id="sc-headline" style="min-height:80px;">In 1945, They Made a Comic Book That Almost Nobody Read. It Matters Now.</textarea>
+          <label class="field-label">Hero Body Text</label>
+          <textarea class="field-textarea" id="sc-body">A Canadian poet. A Black artist who may have drawn one of America's most famous icons. A Polish immigrant teenager who would become one of the greatest artists in comics history.</textarea>
+          <label class="field-label">Pull Quote</label>
+          <textarea class="field-textarea" id="sc-quote" style="min-height:70px;">"The Challenger — a magazine pledged to fight race prejudice, discrimination and all other forms of fascism in North America."</textarea>
+          <label class="field-label">Quote Attribution</label>
+          <input class="field-input" id="sc-cite" value="— The Challenger, Issue #1 · Interfaith Publications, 1945">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-announcements">
+      <div class="panel-header">
+        <span class="panel-title">&#128226; Announcements</span>
+        <button class="btn btn-gold btn-sm" onclick="addAnnouncement()">+ New</button>
+      </div>
+      <div class="panel-body"><div id="announcementList"></div></div>
+    </div>
+
+    <div class="panel" id="panel-blog">
+      <div class="panel-header">
+        <span class="panel-title">&#9998; Blog Posts</span>
+        <button class="btn btn-gold btn-sm" onclick="addBlogPost()">+ New Post</button>
+      </div>
+      <div class="panel-body"><div id="blogList"></div></div>
+    </div>
+
+    <!-- PLAN PANEL -->
+    <div class="panel" id="panel-plan">
+      <div class="panel-header">
+        <span class="panel-title">&#9776; Three-Year Plan &middot; Milestone Tracker</span>
+        <button class="btn btn-ghost" onclick="window.open('plan.html')">View Full Plan</button>
+      </div>
+      <div class="panel-body">
+        <!-- Year progress summary -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+          <div class="stat-card">
+            <div class="stat-num" id="plan-done-2026" style="font-size:1.4rem;">0</div>
+            <div class="stat-label">2026 complete</div>
+            <div class="plan-progress-wrap"><div class="plan-progress-bar" id="ppb-2026" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="plan-done-2027" style="font-size:1.4rem;color:#1a3a6a;">0</div>
+            <div class="stat-label">2027 complete</div>
+            <div class="plan-progress-wrap"><div class="plan-progress-bar" id="ppb-2027" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="plan-done-2028" style="font-size:1.4rem;color:var(--green);">0</div>
+            <div class="stat-label">2028 complete</div>
+            <div class="plan-progress-wrap"><div class="plan-progress-bar" id="ppb-2028" style="width:0%"></div></div>
+          </div>
+        </div>
+        <!-- Milestone list -->
+        <div id="planMilestoneList" style="background:var(--white);border:1px solid var(--rule);padding:1rem 1.2rem;"></div>
+      </div>
+    </div>
+
+
+    <!-- SCHEDULE PANEL -->
+    <div class="panel" id="panel-schedule">
+      <div class="panel-header">
+        <span class="panel-title">&#9201; 12-Week Schedule &middot; Task Tracker</span>
+        <button class="btn btn-ghost" onclick="window.open('schedule.html')">View Full Schedule</button>
+      </div>
+      <div class="panel-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.5rem;">
+          <div class="stat-card"><div class="stat-num" id="sch-done">0</div><div class="stat-label">Tasks Done</div></div>
+          <div class="stat-card"><div class="stat-num" id="sch-total">0</div><div class="stat-label">Total Tasks</div></div>
+          <div class="stat-card"><div class="stat-num" id="sch-weeks">0</div><div class="stat-label">Weeks Active</div></div>
+          <div class="stat-card"><div class="stat-num" id="sch-pct" style="font-size:1.2rem;">0%</div><div class="stat-label">Complete</div></div>
+        </div>
+        <div style="background:var(--warm);height:6px;margin-bottom:1.5rem;"><div id="sch-bar" style="background:var(--ink);height:6px;transition:width 0.4s;width:0%;"></div></div>
+        <div id="scheduleWeekList" style="background:var(--white);border:1px solid var(--rule);padding:1rem 1.2rem;"></div>
+      </div>
+    </div>
+    <div class="panel" id="panel-settings">
+      <div class="panel-header">
+        <span class="panel-title">&#9881; Settings</span>
+        <button class="btn btn-gold btn-sm" onclick="saveSettings()">Save</button>
+      </div>
+      <div class="panel-body">
+        <div class="page-editor" style="max-width:480px;">
+          <div style="font-family:var(--sans);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink);padding-bottom:0.8rem;border-bottom:1px solid var(--rule);margin-bottom:0.5rem;">Admin Credentials</div>
+          <label class="field-label">Username</label><input class="field-input" id="set-user" value="admin">
+          <label class="field-label">Password</label><input class="field-input" type="password" id="set-pass" value="challenger1945">
+          <label class="field-label">Notification Email</label><input class="field-input" id="set-email" placeholder="admin@thechallengerclub.com">
+        </div>
+        <div class="page-editor" style="max-width:480px;">
+          <div style="font-family:var(--sans);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink);padding-bottom:0.8rem;border-bottom:1px solid var(--rule);margin-bottom:0.5rem;">Data</div>
+          <label class="field-label">Export all submissions</label>
+          <button class="btn btn-sm" style="background:var(--ink);color:var(--white);margin-top:0.3rem;" onclick="exportData()">Export JSON</button>
+          <label class="field-label" style="margin-top:1rem;">Clear all test data</label>
+          <button class="btn btn-sm btn-red" style="margin-top:0.3rem;" onclick="clearData()">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN_MILESTONES = [
+  {id:'m01',period:'This Week',text:'Form the LLC. Separate bank account. EIN.',year:'2026'},
+  {id:'m02',period:'Month 1',text:'Source Issues #1 and #2. Contact Billy Ireland, Dalhousie, Heritage Auctions.',year:'2026'},
+  {id:'m03',period:'Month 1',text:'Launch the newsletter. First issue, free. The Kenneth Leslie story.',year:'2026'},
+  {id:'m04',period:'Month 1',text:'Open the forum and submission portal. First community essay within 30 days.',year:'2026'},
+  {id:'m05',period:'Month 2',text:'Set up the merch store. Shopify + Printful. Three products. No inventory.',year:'2026'},
+  {id:'m06',period:'Month 3',text:'Write the first press pitch. One outlet, chosen specifically.',year:'2026'},
+  {id:'m07',period:'Q2 2026',text:'Turn on paid newsletter tier at $7/month or $60/year.',year:'2026'},
+  {id:'m08',period:'Q2 2026',text:'Publish first zine. One story per issue with original essays. Price: $18.',year:'2026'},
+  {id:'m09',period:'Q3 2026',text:'Begin education outreach to high school and university departments.',year:'2026'},
+  {id:'m10',period:'Q3 2026',text:'Approach Billy Ireland and Dalhousie about formal partnership.',year:'2026'},
+  {id:'m11',period:'Q1 2027',text:'Develop formal educator kit. License at $250/yr per school.',year:'2027'},
+  {id:'m12',period:'Q1 2027',text:'Launch Kickstarter for Book One. Target: $25,000.',year:'2027'},
+  {id:'m13',period:'Q3 2027',text:'Begin sponsorship program. $1,500-$2,500/placement.',year:'2027'},
+  {id:'m14',period:'Q3 2027',text:'Apply for NEH Digital Humanities grant and state humanities grants.',year:'2027'},
+  {id:'m15',period:'H1 2028',text:'Pitch Book Two to literary agents and midsize nonfiction publishers.',year:'2028'},
+  {id:'m16',period:'H2 2028',text:'Approach documentary filmmakers about development partnership.',year:'2028'},
+  {id:'m17',period:'H2 2028',text:'Host first symposium in partnership with a university.',year:'2028'},
+];
+const YEAR_TOTALS={'2026':10,'2027':4,'2028':3};
+
+let currentFilter='all';
+
+function doAdminLogin(){
+  const u=document.getElementById('adminUser').value;
+  const p=document.getElementById('adminPass').value;
+  const s=JSON.parse(localStorage.getItem('cc_admin_settings')||'{}');
+  if(u===(s.user||'admin')&&p===(s.pass||'challenger1945')){
+    document.getElementById('loginScreen').style.display='none';
+    init();
+  }else{document.getElementById('loginErr').style.display='block';}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('loginScreen').style.display!=='none')doAdminLogin();});
+function doAdminLogout(){document.getElementById('loginScreen').style.display='flex';}
+
+function init(){updatePendingAlert();renderSubmissions();renderPlanPanel();}
+
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='submissions')renderSubmissions();
+  if(name==='members')renderMembers();
+  if(name==='announcements')renderAnnouncements();
+  if(name==='blog')renderBlog();
+  if(name==='plan')renderPlanPanel();
+  if(name==='schedule')renderSchedulePanel();
+}
+
+// ── PLAN ──
+function getPlanChecks(){return JSON.parse(localStorage.getItem('cc_plan_checks')||'{}');}
+function savePlanChecks(c){localStorage.setItem('cc_plan_checks',JSON.stringify(c));}
+
+function adminToggleCheck(id){
+  const c=getPlanChecks();c[id]=!c[id];savePlanChecks(c);renderPlanPanel();
+}
+
+function renderPlanPanel(){
+  const checks=getPlanChecks();
+  const ids=PLAN_MILESTONES.map(m=>m.id);
+  ['2026','2027','2028'].forEach(yr=>{
+    const total=YEAR_TOTALS[yr];
+    const done=PLAN_MILESTONES.filter(m=>m.year===yr&&checks[m.id]).length;
+    const pct=total?Math.round(done/total*100):0;
+    const nd=document.getElementById('plan-done-'+yr);
+    const pb=document.getElementById('ppb-'+yr);
+    if(nd)nd.textContent=done+'/'+total;
+    if(pb)pb.style.width=pct+'%';
+  });
+  const el=document.getElementById('planMilestoneList');
+  if(!el)return;
+  el.innerHTML=PLAN_MILESTONES.map(m=>{
+    const done=!!checks[m.id];
+    return '<div style="display:flex;align-items:flex-start;gap:0.8rem;padding:0.55rem 0;border-bottom:1px solid var(--rule);">'+
+      '<div onclick="adminToggleCheck(''+m.id+'')" style="width:16px;height:16px;border:1px solid var(--rule);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.65rem;flex-shrink:0;margin-top:0.12rem;background:'+(done?'var(--ink)':'var(--white)')+';color:'+(done?'var(--white)':'transparent')+';transition:all 0.15s;">'+(done?'&#10003;':'')+'</div>'+
+      '<div style="flex:1;">'+
+        '<div style="font-family:var(--mono);font-size:0.57rem;color:var(--muted);letter-spacing:0.06em;margin-bottom:0.15rem;">'+m.period+' &middot; '+m.year+'</div>'+
+        '<div style="font-family:var(--mono);font-size:0.68rem;color:'+(done?'var(--muted)':'var(--char)')+';line-height:1.6;'+(done?'text-decoration:line-through;':'')+'">'+m.text+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ── SUBMISSIONS ──
+function getSubs(){return JSON.parse(localStorage.getItem('cc_submissions')||'[]');}
+function saveSubs(s){localStorage.setItem('cc_submissions',JSON.stringify(s));}
+function updatePendingAlert(){
+  const open=getSubs().filter(s=>s.status==='open').length;
+  const b=document.getElementById('pendingBadge');const a=document.getElementById('pendingAlert');
+  if(open>0){b.textContent=open;b.style.display='inline';a.textContent=open+' pending';a.style.display='inline';}
+  else{b.style.display='none';a.style.display='none';}
+}
+function renderStats(){
+  const s=getSubs();
+  const c={all:s.length,open:s.filter(x=>x.status==='open').length,review:s.filter(x=>x.status==='review').length,approved:s.filter(x=>x.status==='approved').length};
+  document.getElementById('subStats').innerHTML=
+    '<div class="stat-card"><div class="stat-num">'+c.all+'</div><div class="stat-label">Total</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:#1a3a6a;">'+c.open+'</div><div class="stat-label">Open</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:#7a4a10;">'+c.review+'</div><div class="stat-label">In Review</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:var(--green);">'+c.approved+'</div><div class="stat-label">Approved</div></div>';
+  document.getElementById('subCount').textContent=c.all+' total';
+}
+function filterSubs(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderSubmissions();}
+function renderSubmissions(){
+  renderStats();updatePendingAlert();
+  let subs=getSubs();
+  if(currentFilter!=='all')subs=subs.filter(s=>s.status===currentFilter);
+  subs.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el=document.getElementById('subList');
+  if(!subs.length){el.innerHTML='<div class="empty" style="background:var(--white);">No submissions'+(currentFilter!=='all'?' with status: '+currentFilter:'')+'.</div>';return;}
+  const bc={open:'badge-open',review:'badge-review',approved:'badge-approved',rejected:'badge-rejected'};
+  const bl={open:'Open',review:'In Review',approved:'Approved',rejected:'Not Selected'};
+  el.innerHTML=subs.map(s=>{
+    const rejNote=s.status==='rejected'&&s.reason?'<span class="sub-section-label">Editorial Note Sent</span><div class="sub-text" style="border-left:3px solid var(--red);padding-left:0.8rem;color:var(--red);">'+s.reason+'</div>':'';
+    return '<div class="sub-card">'+
+      '<div class="sub-card-header" onclick="this.nextElementSibling.classList.toggle('open')">'+
+        '<div style="flex:1;"><div class="sub-card-title">'+s.title+'</div>'+
+        '<div class="sub-card-meta">'+s.name+' &middot; '+s.email+'<br>'+s.category+' &middot; '+new Date(s.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div></div>'+
+        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;"><span class="badge '+bc[s.status]+'">'+bl[s.status]+'</span><span style="font-size:0.6rem;color:var(--muted);">&#9660;</span></div>'+
+      '</div>'+
+      '<div class="sub-card-body">'+
+        (s.abstract?'<span class="sub-section-label">Abstract</span><div class="sub-text">'+s.abstract+'</div>':'')+
+        (s.body?'<span class="sub-section-label">Essay</span><div class="sub-text" style="max-height:160px;overflow-y:auto;border:1px solid var(--rule);padding:0.8rem;background:var(--cream);">'+s.body.replace(/
+/g,'<br>')+'</div>':'')+
+        (s.link?'<span class="sub-section-label">Document Link</span><div class="sub-text"><a href="'+s.link+'" target="_blank" style="color:var(--red);">'+s.link+'</a></div>':'')+
+        rejNote+
+        '<div class="sub-actions">'+
+          '<button class="btn btn-sm" style="background:#1a3a6a;color:white;" onclick="setStatus(''+s.id+'','open')">Open</button>'+
+          '<button class="btn btn-sm" style="background:#7a4a10;color:white;" onclick="setStatus(''+s.id+'','review')">In Review</button>'+
+          '<button class="btn btn-green btn-sm" onclick="setStatus(''+s.id+'','approved')">Approve &#10003;</button>'+
+          '<button class="btn btn-red btn-sm" onclick="toggleReject(''+s.id+'',this)">Not Selected</button>'+
+          '<button class="btn btn-sm" style="background:transparent;border:1px solid var(--rule);color:var(--muted);" onclick="deleteSub(''+s.id+'')">Delete</button>'+
+        '</div>'+
+        '<textarea class="rej-field" id="rej-'+s.id+'" placeholder="Write a brief editorial note. This will be shown to the submitter in their dashboard.">'+(s.reason||'')+'</textarea>'+
+        '<div class="rej-confirm" id="rej-confirm-'+s.id+'"><button class="btn btn-red btn-sm" onclick="confirmReject(''+s.id+'')">Send Rejection with Note</button></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+function setStatus(id,status){const s=getSubs();const item=s.find(x=>x.id===id);if(item){item.status=status;saveSubs(s);renderSubmissions();toast('Status: '+status);}}
+function toggleReject(id){const rf=document.getElementById('rej-'+id);const rc=document.getElementById('rej-confirm-'+id);const show=!rf.classList.contains('open');rf.classList.toggle('open',show);rc.classList.toggle('open',show);}
+function confirmReject(id){const r=document.getElementById('rej-'+id).value.trim();const s=getSubs();const item=s.find(x=>x.id===id);if(item){item.status='rejected';item.reason=r;saveSubs(s);renderSubmissions();toast('Marked not selected');}}
+function deleteSub(id){if(!confirm('Delete this submission?'))return;saveSubs(getSubs().filter(s=>s.id!==id));renderSubmissions();toast('Deleted');}
+
+// ── MEMBERS ──
+function renderMembers(){
+  const users=JSON.parse(localStorage.getItem('cc_users')||'[]');
+  document.getElementById('memberCount').textContent=users.length+' members';
+  const el=document.getElementById('memberList');
+  if(!users.length){el.innerHTML='<div class="empty">No members yet.</div>';return;}
+  el.innerHTML='<table class="members-table"><thead><tr><th>Name</th><th>Email</th><th>Tier</th><th>Joined</th></tr></thead><tbody>'+
+    users.map(u=>'<tr><td>'+u.name+'</td><td>'+u.email+'</td><td style="font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;">'+(u.tier||'challenger')+'</td><td>'+new Date(u.joined).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</td></tr>').join('')+
+  '</tbody></table>';
+}
+
+// ── ANNOUNCEMENTS ──
+function getAnnouncements(){return JSON.parse(localStorage.getItem('cc_announcements')||'[]');}
+function saveAnnouncements(a){localStorage.setItem('cc_announcements',JSON.stringify(a));}
+function renderAnnouncements(){
+  const list=getAnnouncements();const el=document.getElementById('announcementList');
+  if(!list.length){el.innerHTML='<div class="empty">No announcements. Click "+ New" to add one.</div>';return;}
+  el.innerHTML=list.map((a,i)=>'<div class="page-editor" style="margin-bottom:0.8rem;">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;"><div style="font-family:var(--sans);font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;">'+(a.title||'Untitled')+'</div>'+
+    '<button class="btn btn-sm btn-red" onclick="deleteAnn('+i+')">Remove</button></div>'+
+    '<label class="field-label">Title</label><input class="field-input" value="'+a.title+'" onchange="updateAnn('+i+','title',this.value)">'+
+    '<label class="field-label">Body</label><textarea class="field-textarea" onchange="updateAnn('+i+','body',this.value)">'+a.body+'</textarea>'+
+    '<label class="field-label">Link</label><input class="field-input" value="'+(a.link||'')+'" onchange="updateAnn('+i+','link',this.value)" placeholder="https://...">'+
+  '</div>').join('');
+}
+function addAnnouncement(){const l=getAnnouncements();l.unshift({title:'New Announcement',body:'',link:'',date:new Date().toISOString()});saveAnnouncements(l);renderAnnouncements();}
+function updateAnn(i,k,v){const l=getAnnouncements();l[i][k]=v;saveAnnouncements(l);}
+function deleteAnn(i){if(!confirm('Remove?'))return;const l=getAnnouncements();l.splice(i,1);saveAnnouncements(l);renderAnnouncements();toast('Removed');}
+
+// ── BLOG ──
+function getBlog(){return JSON.parse(localStorage.getItem('cc_blog')||'[]');}
+function saveBlog(b){localStorage.setItem('cc_blog',JSON.stringify(b));}
+function renderBlog(){
+  const posts=getBlog();const el=document.getElementById('blogList');
+  if(!posts.length){el.innerHTML='<div class="empty">No blog posts. Click "+ New Post".</div>';return;}
+  el.innerHTML=posts.map((p,i)=>'<div class="page-editor" style="margin-bottom:0.8rem;">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;"><div style="font-family:var(--sans);font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;">'+(p.title||'Untitled')+'</div>'+
+    '<button class="btn btn-sm btn-red" onclick="deleteBlogPost('+i+')">Delete</button></div>'+
+    '<label class="field-label">Title</label><input class="field-input" value="'+p.title+'" onchange="updateBlogPost('+i+','title',this.value)">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">'+
+    '<div><label class="field-label">Author</label><input class="field-input" value="'+(p.author||'')+'" onchange="updateBlogPost('+i+','author',this.value)"></div>'+
+    '<div><label class="field-label">Date</label><input class="field-input" value="'+(p.date||'')+'" onchange="updateBlogPost('+i+','date',this.value)"></div></div>'+
+    '<label class="field-label">Body</label><textarea class="field-textarea" style="min-height:160px;" onchange="updateBlogPost('+i+','body',this.value)">'+(p.body||'')+'</textarea>'+
+  '</div>').join('');
+}
+function addBlogPost(){const b=getBlog();b.unshift({title:'New Post',author:'',date:new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'}),body:''});saveBlog(b);renderBlog();}
+function updateBlogPost(i,k,v){const b=getBlog();b[i][k]=v;saveBlog(b);}
+function deleteBlogPost(i){if(!confirm('Delete?'))return;const b=getBlog();b.splice(i,1);saveBlog(b);renderBlog();toast('Deleted');}
+
+// ── SETTINGS ──
+function saveSettings(){const s={user:document.getElementById('set-user').value,pass:document.getElementById('set-pass').value,email:document.getElementById('set-email').value};localStorage.setItem('cc_admin_settings',JSON.stringify(s));toast('Settings saved');}
+function saveSiteContent(){const sc={kicker:document.getElementById('sc-kicker').value,headline:document.getElementById('sc-headline').value,body:document.getElementById('sc-body').value,quote:document.getElementById('sc-quote').value,cite:document.getElementById('sc-cite').value};localStorage.setItem('cc_site_content',JSON.stringify(sc));toast('Site content saved');}
+function saveAll(){saveSiteContent();saveSettings();toast('All changes saved');}
+function exportData(){const data={submissions:getSubs(),members:JSON.parse(localStorage.getItem('cc_users')||'[]'),plan:getPlanChecks(),exported:new Date().toISOString()};const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(data,null,2));a.download='challenger-club-data-'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Exported');}
+function clearData(){if(!confirm('Delete ALL data?'))return;['cc_submissions','cc_users','cc_announcements','cc_blog'].forEach(k=>localStorage.removeItem(k));renderSubmissions();renderMembers();toast('Data cleared');}
+
+// ── SCHEDULE ──
+const SCH_WEEK_MAP = {"1":["w1t1","w1t2","w1t3","w1t4","w1t5","w1t6"],"2":["w2t1","w2t2","w2t3","w2t4"],"3":["w3t1","w3t2","w3t3","w3t4"],"4":["w4t1","w4t2","w4t3","w4t4","w4t5"],"5":["w5t1","w5t2","w5t3","w5t4"],"6":["w6t1","w6t2","w6t3","w6t4","w6t5"],"7":["w7t1","w7t2","w7t3","w7t4"],"8":["w8t1","w8t2","w8t3","w8t4","w8t5"],"9":["w9t1","w9t2","w9t3","w9t4"],"10":["w10t1","w10t2","w10t3","w10t4"],"11":["w11t1","w11t2","w11t3","w11t4"],"12":["w12t1","w12t2","w12t3","w12t4"]};
+const SCH_WEEK_TITLES = {"1":"LLC Priority","2":"Write Issue #1","3":"Publish + Open Forum","4":"Stoner + Month 1 Review","5":"Kubert / Captain America","6":"Will Eisner + Studio System","7":"The Marketplace","8":"Issue #3 Deep Read + Paid Tier","9":"Captain America #1","10":"The Leslie Mistake","11":"The Wertham Irony","12":"The Archive Exists"};
+const ALL_SCH_IDS = Object.values(SCH_WEEK_MAP).flat();
+
+function getSchChecks(){return JSON.parse(localStorage.getItem('cc_schedule_checks')||'{}');}
+function saveSchChecks(c){localStorage.setItem('cc_schedule_checks',JSON.stringify(c));}
+
+function adminToggleSchTask(id){
+  const c=getSchChecks();c[id]=!c[id];saveSchChecks(c);renderSchedulePanel();
+}
+
+function renderSchedulePanel(){
+  const checks=getSchChecks();
+  const done=ALL_SCH_IDS.filter(id=>checks[id]).length;
+  const total=ALL_SCH_IDS.length;
+  const pct=total?Math.round(done/total*100):0;
+  let weeksActive=0;
+  Object.values(SCH_WEEK_MAP).forEach(tasks=>{if(tasks.some(id=>checks[id]))weeksActive++;});
+  const sd=document.getElementById('sch-done');const st=document.getElementById('sch-total');
+  const sw=document.getElementById('sch-weeks');const sp=document.getElementById('sch-pct');
+  const sb=document.getElementById('sch-bar');
+  if(sd)sd.textContent=done;if(st)st.textContent=total;
+  if(sw)sw.textContent=weeksActive;if(sp)sp.textContent=pct+'%';
+  if(sb)sb.style.width=pct+'%';
+  const el=document.getElementById('scheduleWeekList');
+  if(!el)return;
+  el.innerHTML=Object.keys(SCH_WEEK_MAP).map(num=>{
+    const tasks=SCH_WEEK_MAP[num];
+    const wdone=tasks.filter(id=>checks[id]).length;
+    const wpct=tasks.length?Math.round(wdone/tasks.length*100):0;
+    return '<div style="border-bottom:1px solid var(--rule);padding:0.7rem 0;">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">'+
+        '<div style="font-family:var(--sans);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;">Week '+num+' &mdash; '+SCH_WEEK_TITLES[num]+'</div>'+
+        '<div style="font-family:var(--mono);font-size:0.6rem;color:var(--muted);">'+wdone+'/'+tasks.length+'</div>'+
+      '</div>'+
+      '<div style="background:var(--warm);height:3px;"><div style="background:'+(wpct===100?'var(--green)':'var(--ink)')+';height:3px;width:'+wpct+'%;transition:width 0.3s;"></div></div>'+
+    '</div>';
+  }).join('');
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',2500);}
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true # Allows local testing
+
+media_folder: "assets"
+public_folder: "/assets"
+
+collections:
+  - name: "site_content"
+    label: "Site Content"
+    delete: false
+    editor:
+      preview: false
+    files:
+      - name: "hero"
+        label: "Hero Section"
+        file: "public/content/hero.json"
+        fields:
+          - { label: "Masthead Left", name: "masthead_left", widget: "string" }
+          - { label: "User Nav Text", name: "userNav", widget: "string" }
+          - { label: "Hero Kicker", name: "hero_kicker", widget: "string" }
+          - { label: "Hero Headline", name: "hero_headline", widget: "string" }
+          - { label: "Hero Lede", name: "hero_lede", widget: "text" }
+      - name: "home"
+        label: "Home Page Intro"
+        file: "public/content/index.md"
+        fields:
+          - { label: "Title", name: "title", widget: "hidden", default: "Home" }
+          - { label: "Intro Body", name: "body", widget: "markdown" }
+
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "public/content/blog"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Author", name: "author", widget: "string" }
+      - { label: "Publish Date", name: "date", widget: "date" }
+      - { label: "Body", name: "body", widget: "markdown" }
+
+  - name: "announcements"
+    label: "Announcements"
+    folder: "public/content/announcements"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Link", name: "link", widget: "string", required: false }
+      - { label: "Date", name: "date", widget: "datetime" }
