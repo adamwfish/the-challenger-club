@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {canTransition, contributionKind, validateContribution, validSelection} from './workflow.mjs';
+const questions=JSON.parse(readFileSync(new URL('./questions.json',import.meta.url),'utf8'));
+test('preview question bank',()=>{assert.equal(questions.length,24);assert.equal(new Set(questions.map(q=>q.id)).size,24);assert.ok(questions.every(q=>q.status==='preview'&&q.question.endsWith('?')));});
+test('ordered lifecycle',()=>{assert.ok(canTransition('preview','initial'));assert.ok(canTransition('review','reflection'));assert.equal(canTransition('preview','reflection'),false);assert.equal(canTransition('archived','preview'),false);});
+test('closed phases',()=>{for(const phase of ['preview','review','archived']) assert.equal(contributionKind(phase),null);});
+test('member submissions',()=>{const v={phase:'initial',authenticated:true,body:'A thoughtful initial response.'};assert.equal(validateContribution(v),null);assert.ok(validateContribution({...v,authenticated:false}));assert.ok(validateContribution({...v,alreadySubmitted:true}));assert.ok(validateContribution({...v,body:'short'}));assert.ok(validateContribution({...v,phase:'reflection'}));assert.equal(validateContribution({...v,phase:'reflection',hasReadBoth:true}),null);});
+test('two distinct eligible selections',()=>{assert.ok(validSelection(['a','b'],['a','b','c']));assert.equal(validSelection(['a','a'],['a','b']),false);assert.equal(validSelection(['a','x'],['a','b']),false);});
