@@ -1,0 +1,146 @@
+[
+  {
+    "id": "q-001",
+    "category": "life",
+    "question": "What makes a life meaningful?",
+    "status": "preview"
+  },
+  {
+    "id": "q-002",
+    "category": "community",
+    "question": "What makes someone a good neighbor?",
+    "status": "preview"
+  },
+  {
+    "id": "q-003",
+    "category": "belief",
+    "question": "When should we change our minds?",
+    "status": "preview"
+  },
+  {
+    "id": "q-004",
+    "category": "responsibility",
+    "question": "What is worth preserving?",
+    "status": "preview"
+  },
+  {
+    "id": "q-005",
+    "category": "life",
+    "question": "What makes a person trustworthy?",
+    "status": "preview"
+  },
+  {
+    "id": "q-006",
+    "category": "community",
+    "question": "What makes a place feel like home?",
+    "status": "preview"
+  },
+  {
+    "id": "q-007",
+    "category": "belief",
+    "question": "Where do our values come from?",
+    "status": "preview"
+  },
+  {
+    "id": "q-008",
+    "category": "responsibility",
+    "question": "What should every child be taught?",
+    "status": "preview"
+  },
+  {
+    "id": "q-009",
+    "category": "life",
+    "question": "When is it important to stand alone?",
+    "status": "preview"
+  },
+  {
+    "id": "q-010",
+    "category": "community",
+    "question": "What holds a community together?",
+    "status": "preview"
+  },
+  {
+    "id": "q-011",
+    "category": "belief",
+    "question": "What makes something true?",
+    "status": "preview"
+  },
+  {
+    "id": "q-012",
+    "category": "responsibility",
+    "question": "What do we owe future generations?",
+    "status": "preview"
+  },
+  {
+    "id": "q-013",
+    "category": "life",
+    "question": "What does it mean to have enough?",
+    "status": "preview"
+  },
+  {
+    "id": "q-014",
+    "category": "community",
+    "question": "What do we owe the stranger?",
+    "status": "preview"
+  },
+  {
+    "id": "q-015",
+    "category": "belief",
+    "question": "When is compromise a mistake?",
+    "status": "preview"
+  },
+  {
+    "id": "q-016",
+    "category": "responsibility",
+    "question": "What should never be for sale?",
+    "status": "preview"
+  },
+  {
+    "id": "q-017",
+    "category": "life",
+    "question": "What makes someone worth admiring?",
+    "status": "preview"
+  },
+  {
+    "id": "q-018",
+    "category": "community",
+    "question": "What makes people feel they belong?",
+    "status": "preview"
+  },
+  {
+    "id": "q-019",
+    "category": "belief",
+    "question": "What makes a belief worth holding?",
+    "status": "preview"
+  },
+  {
+    "id": "q-020",
+    "category": "responsibility",
+    "question": "What does progress look like?",
+    "status": "preview"
+  },
+  {
+    "id": "q-021",
+    "category": "life",
+    "question": "What is worth sacrificing for?",
+    "status": "preview"
+  },
+  {
+    "id": "q-022",
+    "category": "community",
+    "question": "What brings people together?",
+    "status": "preview"
+  },
+  {
+    "id": "q-023",
+    "category": "belief",
+    "question": "What makes an idea dangerous?",
+    "status": "preview"
+  },
+  {
+    "id": "q-024",
+    "category": "responsibility",
+    "question": "What does it mean to be free?",
+    "status": "preview"
+  }
+]
